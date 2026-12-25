@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Studios Studio</title>
+<style>
+:root {
+  --bg:#080d1d;
+  --panel:#111a32;
+  --panel2:#192544;
+  --line:#29385e;
+  --purple:#9277ff;
+  --cyan:#5bd9ed;
+  --text:#f4f5ff;
+  --muted:#9ba9c9;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer}
+.layout {display:flex;min-height:100vh}
+.sidebar {
+  width:245px;
+  background:#0c1328;
+  border-right:1px solid var(--line);
+  padding:22px 15px;
+  flex-shrink:0;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:35px;
+  padding:5px;
+}
+.logo {
+  width:44px;height:44px;
+  display:grid;place-items:center;
+  border-radius:14px;
+  background:linear-gradient(135deg,#a18aff,#4259bd);
+  font-size:25px;
+}
+.brand strong {letter-spacing:1px}
+.brand small {
+  display:block;color:var(--muted);
+  margin-top:4px;font-size:10px;
+}
+.nav {display:grid;gap:8px}
+.nav button {
+  text-align:left;
+  color:#b9c5e5;
+  background:transparent;
+  border:1px solid transparent;
+  padding:13px;
+  border-radius:11px;
+}
+.nav button:hover,.nav button.active {
+  background:#202b4d;
+  border-color:#394a79;
+  color:white;
+}
+.nav button span {
+  display:inline-block;
+  width:29px;
+}
+.sidebar-bottom {
+  margin-top:45px;
+  color:#7788ad;
+  font-size:12px;
+  line-height:1.6;
+}
+main {
+  flex:1;
+  min-width:0;
+  padding:28px;
+}
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:35px;
+}
+.breadcrumb {color:var(--muted);font-size:13px}
+.account {
+  background:#142c2b;
+  color:#9ce7bd;
+  padding:9px 13px;
+  border-radius:20px;
+  font-size:12px;
+}
+.page {display:none}
+.page.active {display:block}
+h1 {font-size:35px;margin:0 0 10px}
+h2 {font-size:22px}
+p {line-height:1.6}
+.muted {color:var(--muted)}
+.hero {
+  background:linear-gradient(120deg,#252d61,#49346d,#244a68);
+  border:1px solid #525b99;
+  border-radius:22px;
+  padding:35px;
+  margin-bottom:22px;
+  position:relative;
+  overflow:hidden;
+}
+.hero:after {
+  content:"✦";
+  position:absolute;
+  right:35px;top:15px;
+  font-size:100px;
+  color:#ffffff18;
+}
+.hero p {max-width:570px;color:#d4d8f6}
+.eyebrow {
+  color:#c7baff;
+  letter-spacing:2px;
+  font-size:11px;
+  text-transform:uppercase;
+}
+.primary,.secondary {
+  padding:12px 17px;
+  border-radius:10px;
+  border:0;
+  font-weight:bold;
+  margin:5px 5px 5px 0;
+}
+.primary {
+  background:var(--purple);
+  color:#080d1d;
+}
+.secondary {
+  background:#253256;
+  color:white;
+  border:1px solid #465782;
+}
+.primary:hover,.secondary:hover {filter:brightness(1.2)}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+  margin-bottom:30px;
+}
+.stat,.card,.project,.note-box {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:18px;
+}
+.stat strong {
+  display:block;font-size:27px;margin-bottom:5px;
+}
+.stat span {font-size:12px;color:var(--muted)}
+.section-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:25px 0 15px;
+}
+.section-title h2 {margin:0}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:13px;
+}
+.project {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.project-icon {
+  width:44px;height:44px;
+  display:grid;place-items:center;
+  background:#222f53;
+  border-radius:13px;
+  font-size:22px;
+  flex-shrink:0;
+}
+.project-info {flex:1;min-width:0}
+.project-info h3 {margin:0;font-size:15px}
+.project-info p {
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+.open {
+  background:#292d5a;
+  color:#c9bdff;
+  border:1px solid #514a8c;
+  border-radius:9px;
+  padding:9px 11px;
+  text-decoration:none;
+  font-size:12px;
+  white-space:nowrap;
+}
+.open:hover {background:#494080}
+.search {
+  width:100%;
+  max-width:450px;
+  padding:13px;
+  background:var(--panel);
+  color:white;
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin:10px 0 20px;
+}
+textarea {
+  width:100%;
+  min-height:300px;
+  padding:16px;
+  background:#0c142a;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  resize:vertical;
+  line-height:1.6;
+}
+.ai-card {
+  background:linear-gradient(120deg,#28275c,#263d64);
+  border:1px solid #53558e;
+  border-radius:20px;
+  padding:25px;
+}
+.ai-card p {color:#d1d6f5}
+.status {font-size:12px;color:#9ce7bd}
+.footer {
+  margin-top:45px;
+  color:#65769d;
+  font-size:12px;
+}
+@media(max-width:700px) {
+  .layout {display:block}
+  .sidebar {
+    width:100%;
+    padding:12px;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+  .brand {margin-bottom:10px}
+  .nav {
+    display:flex;
+    overflow-x:auto;
+    gap:4px;
+  }
+  .nav button {white-space:nowrap;padding:11px}
+  .sidebar-bottom {display:none}
+  main {padding:19px 13px}
+  .topbar {margin-bottom:24px}
+  .hero {padding:23px}
+  h1 {font-size:29px}
+  .stats {gap:7px}
+  .stat {padding:12px}
+  .stat strong {font-size:22px}
+  .account {font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div>
+      <strong>ASTRO STUDIOS</strong>
+      <small>STUDIO WORKSPACE</small>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-page="home">⌂ Overzicht</button>
+    <button data-page="projects">▦ Projecten</button>
+    <button data-page="ai">✧ Astro AI</button>
+    <button data-page="notes">▤ Notities</button>
+    <button data-page="settings">⚙ Instellingen</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    ✦ MAKE SOMETHING STELLAR<br><br>
+    Astro Studios Studio<br>
+    Jouw creatieve werkplek.
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div class="breadcrumb">
+      ASTRO STUDIOS / <span id="breadcrumb">Overzicht</span>
+    </div>
+    <div class="account">● jobvalentijn@gmail.com</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <div class="eyebrow">JOUW PERSOONLIJKE STUDIO</div>
+      <h1>Alles begint met een idee.</h1>
+      <p>
+        Welkom bij Astro Studios Studio.
+        Hier beheer je jouw projecten, open je Astro AI
+        en werk je aan nieuwe ideeën.
+      </p>
+      <button class="primary" onclick="navigate('projects')">
+        Bekijk projecten →
+      </button>
+      <button class="secondary" onclick="openAI()">
+        Open Astro AI ✦
+      </button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong>8</strong><span>Projecten</span></div>
+      <div class="stat"><strong>5</strong><span>Mineflaft-versies</span></div>
+      <div class="stat"><strong>✦</strong><span>Astro Studios</span></div>
+    </div>
+
+    <div class="section-title">
+      <h2>Recent gebruikte projecten</h2>
+    </div>
+    <div class="grid" id="homeProjects"></div>
+  </section>
+
+  <!-- PROJECTEN -->
+  <section class="page" id="projects">
+    <h1>Mijn projecten</h1>
+    <p class="muted">Al jouw projecten op één plek.</p>
+    <input class="search" id="projectSearch"
+      placeholder="Zoek een project...">
+    <div class="grid" id="allProjects"></div>
+  </section>
+
+  <!-- ASTRO AI -->
+  <section class="page" id="ai">
+    <h1>Astro AI</h1>
+    <p class="muted">De AI van Astro Studios.</p>
+    <div class="ai-card">
+      <div class="eyebrow">ASTRO STUDIOS AI</div>
+      <h2>Jouw AI-assistent</h2>
+      <p>
+        Open jouw Astro AI-artifact. Je wordt rechtstreeks
+        doorgestuurd naar de bestaande AI.
+      </p>
+      <button class="primary" onclick="openAI()">
+        ✧ Open Astro AI →
+      </button>
+      <p class="status">Claude-artifact: gekoppeld via de link.</p>
+    </div>
+  </section>
+
+  <!-- NOTITIES -->
+  <section class="page" id="notes">
+    <h1>Mijn notities</h1>
+    <p class="muted">
+      Bewaar ideeën en plannen voor je projecten.
+      Je notities worden automatisch op dit apparaat opgeslagen.
+    </p>
+    <div class="note-box">
+      <textarea id="notesArea"
+        placeholder="Schrijf hier je ideeën..."></textarea>
+      <p class="status" id="saveStatus">Automatisch opslaan staat aan.</p>
+      <button class="secondary" onclick="clearNotes()">
+        Notities wissen
+      </button>
+    </div>
+  </section>
+
+  <!-- INSTELLINGEN -->
+  <section class="page" id="settings">
+    <h1>Instellingen</h1>
+    <p class="muted">Astro Studios Studio-informatie.</p>
+    <div class="card">
+      <h3>Accountprofiel</h3>
+      <p>jobvalentijn@gmail.com</p>
+      <p class="status">Lokaal profiel op dit apparaat</p>
+    </div>
+    <br>
+    <div class="card">
+      <h3>Astro AI</h3>
+      <p>Jouw Claude-artifact:</p>
+      <button class="primary" onclick="openAI()">
+        Open Astro AI →
+      </button>
+    </div>
+    <br>
+    <div class="card">
+      <h3>Astro Studios</h3>
+      <p>Persoonlijke ontwikkelomgeving.</p>
+      <p class="muted">Versie 1.0</p>
+    </div>
+  </section>
+
+  <div class="footer">
+    ASTRO STUDIOS STUDIO · BUILD YOUR UNIVERSE
+  </div>
+</main>
+</div>
+
+<script>
+"use strict";
+
+// JOUW PROJECTEN
+const projects = [
+  {
+    name:"MINEFLAFT 5",
+    icon:"🌠",
+    description:"Nieuwste Mineflaft-versie",
+    url:"https://jobvalentijn.github.io/Mineflaft-5/"
+  },
+  {
+    name:"MINEFLAFT 4",
+    icon:"⚙️",
+    description:"Vierde Mineflaft-versie",
+    url:"https://jobvalentijn.github.io/Mineflaft-4/"
+  },
+  {
+    name:"MINEFLAFT 3",
+    icon:"🌌",
+    description:"Derde Mineflaft-versie",
+    url:"https://nebula-ceder-fvcw6.ship.place/"
+  },
+  {
+    name:"MINEFLAFT 2",
+    icon:"🧱",
+    description:"Tweede Mineflaft-versie",
+    url:"https://jobvalentijn.github.io/Mineflaft-2/"
+  },
+  {
+    name:"MINEFLAFT 1",
+    icon:"🪐",
+    description:"Eerste Mineflaft-versie",
+    url:"https://jobvalentijn.github.io/Mineflaft/"
+  },
+  {
+    name:"MONSTER HOP",
+    icon:"👾",
+    description:"Jouw platformgame",
+    url:"https://jobvalentijn.github.io/MONSTERHOP/"
+  },
+  {
+    name:"MuziekMaatje",
+    icon:"🎵",
+    description:"Muziekproject",
+    url:"https://muziekmaatje.carrd.co/"
+  },
+  {
+    name:"Santa's Delivery",
+    icon:"🎅",
+    description:"Jouw kerstgame",
+    url:null
+  }
+];
+
+// ASTRO AI - RECHTSTREEKSE CLAUDE-LINK
+const ASTRO_AI_URL =
+"https://claude.ai/code/artifact/4b8a945d-2f88-4a29-92ea-818cef857f44";
+
+function openAI() {
+  window.location.assign(ASTRO_AI_URL);
+}
+
+// ECHTE PAGINANAVIGATIE
+const pageNames = {
+  home:"Overzicht",
+  projects:"Projecten",
+  ai:"Astro AI",
+  notes:"Notities",
+  settings:"Instellingen"
+};
+
+function navigate(pageId) {
+  const page = document.getElementById(pageId);
+  if (!page) return;
+
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  page.classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageId
+    );
+  });
+
+  document.getElementById("breadcrumb").textContent =
+    pageNames[pageId];
+
+  history.replaceState(null,"","#" + pageId);
+  window.scrollTo(0,0);
+}
+
+// NAVIGATIEKNOPPEN
+document.querySelectorAll(".nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    navigate(button.dataset.page);
+  });
+});
+
+// PROJECTKAARTEN
+function makeProjectCard(project) {
+  const article = document.createElement("article");
+  article.className = "project";
+
+  const icon = document.createElement("div");
+  icon.className = "project-icon";
+  icon.textContent = project.icon;
+
+  const info = document.createElement("div");
+  info.className = "project-info";
+
+  const title = document.createElement("h3");
+  title.textContent = project.name;
+
+  const description = document.createElement("p");
+  description.textContent = project.description;
+
+  info.append(title,description);
+  article.append(icon,info);
+
+  if (project.url) {
+    const link = document.createElement("a");
+    link.className = "open";
+    link.href = project.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Open ↗";
+    article.append(link);
+  } else {
+    const label = document.createElement("span");
+    label.className = "muted";
+    label.textContent = "Binnenkort";
+    article.append(label);
+  }
+
+  return article;
+}
+
+function renderProjects() {
+  const all = document.getElementById("allProjects");
+  const home = document.getElementById("homeProjects");
+
+  all.replaceChildren();
+  home.replaceChildren();
+
+  projects.forEach((project,index) => {
+    all.append(makeProjectCard(project));
+
+    if (index < 3) {
+      home.append(makeProjectCard(project));
+    }
+  });
+}
+
+renderProjects();
+
+// PROJECTEN ZOEKEN
+document.getElementById("projectSearch")
+.addEventListener("input",event => {
+  const query = event.target.value.toLowerCase();
+
+  document.querySelectorAll("#allProjects .project")
+  .forEach((card,index) => {
+    const project = projects[index];
+    card.style.display =
+      (project.name + " " + project.description)
+      .toLowerCase().includes(query) ? "flex" : "none";
+  });
+});
+
+// NOTITIES OPSLAAN
+const notesArea = document.getElementById("notesArea");
+const saveStatus = document.getElementById("saveStatus");
+
+try {
+  notesArea.value = localStorage.getItem("astroStudioNotes") || "";
+} catch(error) {}
+
+notesArea.addEventListener("input",() => {
+  try {
+    localStorage.setItem("astroStudioNotes",notesArea.value);
+    saveStatus.textContent = "✓ Automatisch opgeslagen";
+  } catch(error) {
+    saveStatus.textContent = "Opslaan niet beschikbaar in deze browser.";
+  }
+});
+
+function clearNotes() {
+  if (!confirm("Weet je zeker dat je alle notities wilt wissen?")) {
+    return;
+  }
+  notesArea.value = "";
+  try {
+    localStorage.removeItem("astroStudioNotes");
+  } catch(error) {}
+  saveStatus.textContent = "Notities gewist.";
+}
+
+// PAGINA OPENEN VIA URL-HASH
+const requestedPage = location.hash.replace("#","");
+if (pageNames[requestedPage]) {
+  navigate(requestedPage);
+}
+</script>
+
+</body>
+</html>
